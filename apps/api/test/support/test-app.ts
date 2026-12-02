@@ -1,0 +1,103 @@
+import { SESSION_COOKIE_NAME, type UserRole } from '@food/shared';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import request from 'supertest';
+import { Like, Repository } from 'typeorm';
+import { AppModule } from '../../src/app.module.js';
+import { hashPassword } from '../../src/auth/password-hashing.js';
+import { BranchEntity } from '../../src/branches/branch.entity.js';
+import { configureApp } from '../../src/configure-app.js';
+import { User } from '../../src/users/user.entity.js';
+
+export const TEST_PASSWORD = 'test-password-123';
+
+export interface TestApp {
+  app: NestExpressApplication;
+  users: Repository<User>;
+  branches: Repository<BranchEntity>;
+  uniqueName: (label: string) => string;
+  createBranch: (overrides?: Partial<BranchEntity>) => Promise<BranchEntity>;
+  createUser: (
+    role: UserRole,
+    branchId: string | null,
+    overrides?: Partial<User>,
+  ) => Promise<User>;
+  loginCookie: (username: string, password?: string) => Promise<string>;
+  close: () => Promise<void>;
+}
+
+export async function createTestApp(): Promise<TestApp> {
+  const moduleRef = await Test.createTestingModule({
+    imports: [AppModule],
+  }).compile();
+  const app = moduleRef.createNestApplication<NestExpressApplication>();
+  configureApp(app);
+  await app.init();
+
+  const users = moduleRef.get<Repository<User>>(getRepositoryToken(User));
+  const branches = moduleRef.get<Repository<BranchEntity>>(
+    getRepositoryToken(BranchEntity),
+  );
+  const runId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const namePattern = `e2e\\_%\\_${runId}\\_%`;
+  const passwordHash = await hashPassword(TEST_PASSWORD);
+  let counter = 0;
+
+  function uniqueName(label: string): string {
+    counter += 1;
+    return `e2e_${label}_${runId}_${counter}`;
+  }
+
+  return {
+    app,
+    users,
+    branches,
+    uniqueName,
+    createBranch: (overrides = {}) =>
+      branches.save(
+        branches.create({
+          name: uniqueName('branch'),
+          address: 'Test address',
+          phone: '0300-0000000',
+          ...overrides,
+        }),
+      ),
+    createUser: (role, branchId, overrides = {}) =>
+      users.save(
+        users.create({
+          username: uniqueName(role.toLowerCase()),
+          passwordHash,
+          fullName: `E2E ${role}`,
+          role,
+          branchId,
+          ...overrides,
+        }),
+      ),
+    loginCookie: (username, password = TEST_PASSWORD) =>
+      loginCookie(app, username, password),
+    async close() {
+      await users.delete({ username: Like(namePattern) });
+      await branches.delete({ name: Like(namePattern) });
+      await app.close();
+    },
+  };
+}
+
+async function loginCookie(
+  app: NestExpressApplication,
+  username: string,
+  password: string,
+): Promise<string> {
+  const response = await request(app.getHttpServer())
+    .post('/api/auth/login')
+    .send({ username, password })
+    .expect(200);
+  const cookie = [response.headers['set-cookie'] ?? []]
+    .flat()
+    .find((value) => value.startsWith(`${SESSION_COOKIE_NAME}=`));
+  if (!cookie) {
+    throw new Error('Login did not set a session cookie');
+  }
+  return cookie;
+}

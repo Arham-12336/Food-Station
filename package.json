@@ -1,0 +1,23 @@
+{
+  "name": "food",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "dev": "npm run build -w @food/shared && concurrently -n shared,api,web -c gray,blue,green \"npm run dev -w @food/shared\" \"npm run start:dev -w @food/api\" \"npm run dev -w @food/web\"",
+    "build": "npm run build -w @food/shared && npm run build -w @food/api -w @food/web",
+    "typecheck": "npm run build -w @food/shared && npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "prettier": "^3.10.1"
+  }
+}
