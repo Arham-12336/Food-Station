@@ -134,11 +134,11 @@ function discountAmount(
   }
   if (discount.kind === 'Percent') {
     return divideRoundingHalfUp(
-      base * percentToBasisPoints(discount.percent, label),
+      base * percentToBasisPoints(discount.value, label),
       BASIS_POINTS_PER_WHOLE,
     );
   }
-  const amount = toPaisa(discount.amount, label);
+  const amount = toPaisa(discount.value, label);
   if (amount < 0) {
     throw new BillValidationError(`${label} cannot be negative`);
   }

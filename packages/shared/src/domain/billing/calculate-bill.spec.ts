@@ -70,9 +70,7 @@ describe('calculateBill', () => {
     it('takes a percentage discount off a single line', () => {
       const result = calculateBill(
         bill({
-          lines: [
-            pieces(350, 2, { discount: { kind: 'Percent', percent: 10 } }),
-          ],
+          lines: [pieces(350, 2, { discount: { kind: 'Percent', value: 10 } })],
         }),
       );
 
@@ -86,7 +84,7 @@ describe('calculateBill', () => {
     it('takes a fixed discount off a single line', () => {
       const result = calculateBill(
         bill({
-          lines: [kg(1200, 1, { discount: { kind: 'Amount', amount: 50 } })],
+          lines: [kg(1200, 1, { discount: { kind: 'Amount', value: 50 } })],
         }),
       );
 
@@ -97,10 +95,10 @@ describe('calculateBill', () => {
       const result = calculateBill(
         bill({
           lines: [
-            pieces(500, 2, { discount: { kind: 'Amount', amount: 100 } }),
+            pieces(500, 2, { discount: { kind: 'Amount', value: 100 } }),
             pieces(100, 1),
           ],
-          billDiscount: { kind: 'Percent', percent: 10 },
+          billDiscount: { kind: 'Percent', value: 10 },
         }),
       );
 
@@ -113,7 +111,7 @@ describe('calculateBill', () => {
       const result = calculateBill(
         bill({
           lines: [pieces(333.33, 1)],
-          billDiscount: { kind: 'Percent', percent: 7.5 },
+          billDiscount: { kind: 'Percent', value: 7.5 },
         }),
       );
 
@@ -124,7 +122,7 @@ describe('calculateBill', () => {
       const result = calculateBill(
         bill({
           lines: [pieces(350, 2)],
-          billDiscount: { kind: 'Percent', percent: 100 },
+          billDiscount: { kind: 'Percent', value: 100 },
           taxRatePercent: 16,
         }),
       );
@@ -138,7 +136,7 @@ describe('calculateBill', () => {
       const result = calculateBill(
         bill({
           lines: [pieces(1000, 1)],
-          billDiscount: { kind: 'Amount', amount: 100 },
+          billDiscount: { kind: 'Amount', value: 100 },
           taxRatePercent: 16,
         }),
       );
@@ -175,7 +173,7 @@ describe('calculateBill', () => {
       const result = calculateBill(
         bill({
           lines: [pieces(1000, 1)],
-          billDiscount: { kind: 'Amount', amount: 100 },
+          billDiscount: { kind: 'Amount', value: 100 },
           taxRatePercent: 16,
           deliveryCharge: 150,
         }),
@@ -258,7 +256,7 @@ describe('calculateBill', () => {
         'a line discount larger than the line',
         {
           lines: [
-            pieces(100, 1, { discount: { kind: 'Amount', amount: 100.01 } }),
+            pieces(100, 1, { discount: { kind: 'Amount', value: 100.01 } }),
           ],
         },
         /Item 1 discount cannot be more than/,
@@ -266,18 +264,18 @@ describe('calculateBill', () => {
       [
         'a negative line discount',
         {
-          lines: [pieces(100, 1, { discount: { kind: 'Amount', amount: -5 } })],
+          lines: [pieces(100, 1, { discount: { kind: 'Amount', value: -5 } })],
         },
         /cannot be negative/,
       ],
       [
         'a discount above 100 percent',
-        { billDiscount: { kind: 'Percent', percent: 100.01 } },
+        { billDiscount: { kind: 'Percent', value: 100.01 } },
         /from 0 to 100 percent/,
       ],
       [
         'a bill discount larger than the subtotal',
-        { billDiscount: { kind: 'Amount', amount: 101 } },
+        { billDiscount: { kind: 'Amount', value: 101 } },
         /Bill discount cannot be more than/,
       ],
       [

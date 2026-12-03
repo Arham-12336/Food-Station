@@ -45,6 +45,8 @@ export {
 } from './interfaces/tables/dining-table.interface.js';
 export {
   BILL_LIMITS,
+  DISCOUNT_KINDS,
+  type DiscountKind,
   type BillBreakdown,
   type BillInput,
   type BillLineBreakdown,
@@ -60,3 +62,22 @@ export {
   type OpenShiftRequest,
   type Shift,
 } from './interfaces/shifts/shift.interface.js';
+export type { Customer } from './interfaces/customers/customer.interface.js';
+export {
+  ORDER_LIMITS,
+  ORDER_STATUSES,
+  ORDER_TYPES,
+  PAYMENT_METHODS,
+  type AddOrderItemRequest,
+  type CancelOrderRequest,
+  type CreateOrderRequest,
+  type Order,
+  type OrderCustomer,
+  type OrderItem,
+  type OrderStatus,
+  type OrderType,
+  type PayOrderRequest,
+  type PaymentMethod,
+  type UpdateOrderItemRequest,
+  type UpdateOrderRequest,
+} from './interfaces/orders/order.interface.js';

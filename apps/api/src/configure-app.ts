@@ -1,6 +1,7 @@
 import { ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
+import { BillValidationErrorFilter } from './common/bill-validation-error.filter.js';
 
 export const API_PREFIX = 'api';
 
@@ -17,5 +18,6 @@ export function configureApp(app: NestExpressApplication): void {
       transform: true,
     }),
   );
+  app.useGlobalFilters(new BillValidationErrorFilter());
   app.enableShutdownHooks();
 }

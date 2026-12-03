@@ -9,8 +9,14 @@ export const BILL_LIMITS = {
   maxDeliveryCharge: 100_000,
 } as const;
 
-export type Discount =
-  { kind: 'Percent'; percent: number } | { kind: 'Amount'; amount: number };
+export const DISCOUNT_KINDS = ['Percent', 'Amount'] as const;
+
+export type DiscountKind = (typeof DISCOUNT_KINDS)[number];
+
+export interface Discount {
+  kind: DiscountKind;
+  value: number;
+}
 
 export interface BillLineInput {
   unitPrice: number;

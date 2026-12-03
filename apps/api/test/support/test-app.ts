@@ -15,6 +15,12 @@ import { User } from '../../src/users/user.entity.js';
 export const TEST_PASSWORD = 'test-password-123';
 
 const CLEANUP_STATEMENTS = [
+  `WITH removed AS (
+     DELETE FROM orders WHERE branch_id IN (SELECT id FROM branches WHERE name LIKE $1)
+     RETURNING customer_id
+   )
+   DELETE FROM customers WHERE id IN (SELECT customer_id FROM removed)`,
+  'DELETE FROM order_counters WHERE branch_id IN (SELECT id FROM branches WHERE name LIKE $1)',
   'DELETE FROM shifts WHERE cashier_id IN (SELECT id FROM users WHERE username LIKE $1)',
   'DELETE FROM dining_tables WHERE branch_id IN (SELECT id FROM branches WHERE name LIKE $1)',
   'DELETE FROM menu_items WHERE category_id IN (SELECT id FROM menu_categories WHERE name LIKE $1)',
