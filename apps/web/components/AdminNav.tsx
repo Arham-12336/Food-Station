@@ -1,6 +1,14 @@
 'use client';
 
-import { Building2, Percent, Users, type LucideIcon } from 'lucide-react';
+import {
+  Armchair,
+  Building2,
+  Percent,
+  Tags,
+  Users,
+  UtensilsCrossed,
+  type LucideIcon,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -14,6 +22,9 @@ interface AdminNavLink {
 const ADMIN_NAV_LINKS: AdminNavLink[] = [
   { href: '/admin/branches', label: 'Branches', icon: Building2 },
   { href: '/admin/cashiers', label: 'Cashiers', icon: Users },
+  { href: '/admin/menu-items', label: 'Menu items', icon: UtensilsCrossed },
+  { href: '/admin/menu-categories', label: 'Menu categories', icon: Tags },
+  { href: '/admin/tables', label: 'Tables', icon: Armchair },
   { href: '/admin/settings', label: 'Tax & settings', icon: Percent },
 ];
 

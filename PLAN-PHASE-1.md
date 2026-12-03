@@ -106,9 +106,9 @@ Each task is a vertical slice that ends in a working, tested state.
 | **T2** ✅ | **API foundation:** validated env config, TypeORM + migrations, global ValidationPipe (`whitelist`), `/api/health` | API starts, migration runs, `/health` returns OK |
 | **T3** ✅ | **Auth & users:** User entity, login/logout, JWT cookie, `RolesGuard`, seed the first owner (branch-access check moves to T4, where the first branch-scoped endpoints are). Web: login page and route protection (`/pos` for cashiers, `/admin` for the owner) | Owner and cashier log in and each reaches only their own area. Guards have tests. |
 | **T4** ✅ | **Branches, users & settings (admin):** CRUD for branches and cashier users (assigned to a branch), tax rate setting, receipt header/footer per branch | The owner can create a branch and a cashier and set the tax rate |
-| **T5** | **Menu (admin):** categories and items (Piece or Kg pricing), activate/deactivate | Items appear in the admin list, and inactive items are hidden from the POS |
-| **T6** | **Tables (admin):** tables per branch | Each branch has its own table list |
-| **T7** | **Billing domain:** `calculateBill()` in `packages/shared` with full unit tests (discounts, kg, tax, delivery, rounding, edge cases) | All bill rules in section 5 are covered by tests |
+| **T5** ✅ | **Menu (admin):** categories and items (Piece or Kg pricing), activate/deactivate | Items appear in the admin list, and inactive items are hidden from the POS |
+| **T6** ✅ | **Tables (admin):** tables per branch | Each branch has its own table list |
+| **T7** ✅ | **Billing domain:** `calculateBill()` in `packages/shared` with full unit tests (discounts, kg, tax, delivery, rounding, edge cases) | All bill rules in section 5 are covered by tests |
 | **T8** | **Shifts:** open a shift with opening cash. Billing is blocked without an open shift. | A cashier can't create an order without an open shift |
 | **T9** | **Orders API:** create an order by type; add, update and remove items while it is Open; discounts; delivery customer looked up by phone; pay (cash/card); order number per branch per day; cancellation per section 5a (owner-only for paid bills, with a reason). The server recalculates the total with `calculateBill`, and every step runs in a transaction. | API tests cover all 4 flows. A client-sent total is ignored. A cashier can't touch another branch's orders. |
 | **T10** | **POS screen:** category tabs + item grid, cart, order-type selector, weight-entry dialog for Kg items, discount dialog, delivery customer form, list of open dine-in tables, payment dialog with change calculation, keyboard-friendly | A cashier completes each order type end to end in the browser |
@@ -145,3 +145,9 @@ Order: T1 → T2 → T3 → T4 → T5 / T6 / T7 (in parallel) → T8 → T9 → 
 | 2026-12-03 | A cashier can read their own branch (for the receipt header) and the tax rate, but not change them. Branch access is checked with `canAccessBranch`. |
 | 2026-12-03 | Tax rate lives in a single-row `business_settings` table (0–100, 2 decimals), shared by both branches. |
 | 2026-12-03 | Field limits (name lengths, username pattern, password length) live in `@food/shared`, used by both API validation and web forms. |
+| 2026-12-03 | Menu: one menu for both branches. Category names are unique; item names are unique within a category. Categories are ordered by a "display order" number. Price > 0, up to Rs 1,000,000, 2 decimals. |
+| 2026-12-03 | Menu items, categories and tables are deactivated, never deleted. Cashiers only see active items in active categories, and active tables of their own branch. |
+| 2026-12-03 | Tables are per branch (`/branches/:branchId/tables`); names unique within a branch. |
+| 2026-12-03 | Billing maths runs in integer paisa. Every intermediate amount (weight × price, % discounts, tax) is rounded to the nearest paisa, half up; the final total is rounded once to the nearest rupee, half up. |
+| 2026-12-03 | Item discounts apply first, then the bill discount; each can be a percent (0–100, 2 decimals) or a fixed amount no larger than what it applies to. |
+| 2026-12-03 | Piece quantity is a whole number from 1 to 9,999; weight is up to 3 decimals (grams), more than 0 and at most 1,000 kg. Delivery charge 0–100,000. |

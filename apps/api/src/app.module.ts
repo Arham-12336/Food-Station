@@ -6,7 +6,9 @@ import { ENV_FILE_PATHS } from './config/env-files.js';
 import { validateEnvironment } from './config/environment.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { MenuModule } from './menu/menu.module.js';
 import { SettingsModule } from './settings/settings.module.js';
+import { TablesModule } from './tables/tables.module.js';
 import { UsersModule } from './users/users.module.js';
 
 @Module({
@@ -21,6 +23,8 @@ import { UsersModule } from './users/users.module.js';
     UsersModule,
     BranchesModule,
     SettingsModule,
+    MenuModule,
+    TablesModule,
     HealthModule,
   ],
 })

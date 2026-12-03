@@ -1,14 +1,11 @@
 import { MAX_TAX_RATE_PERCENT } from '@food/shared';
+import { parseDecimal } from '@/lib/parse-decimal';
 
-const TWO_DECIMALS_PATTERN = /^\d+(\.\d{1,2})?$/;
+const TAX_RATE_DECIMAL_PLACES = 2;
 
-export const TAX_RATE_ERROR_MESSAGE = `Enter a tax rate from 0 to ${MAX_TAX_RATE_PERCENT}, with at most 2 decimal places.`;
+export const TAX_RATE_ERROR_MESSAGE = `Enter a tax rate from 0 to ${MAX_TAX_RATE_PERCENT}, with at most ${TAX_RATE_DECIMAL_PLACES} decimal places.`;
 
 export function parseTaxRate(input: string): number | null {
-  const trimmed = input.trim();
-  if (!TWO_DECIMALS_PATTERN.test(trimmed)) {
-    return null;
-  }
-  const rate = Number(trimmed);
-  return rate <= MAX_TAX_RATE_PERCENT ? rate : null;
+  const rate = parseDecimal(input, TAX_RATE_DECIMAL_PLACES);
+  return rate !== null && rate <= MAX_TAX_RATE_PERCENT ? rate : null;
 }

@@ -3,7 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import request from 'supertest';
-import { Like, Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { AppModule } from '../../src/app.module.js';
 import { hashPassword } from '../../src/auth/password-hashing.js';
 import { BranchEntity } from '../../src/branches/branch.entity.js';
@@ -11,6 +11,14 @@ import { configureApp } from '../../src/configure-app.js';
 import { User } from '../../src/users/user.entity.js';
 
 export const TEST_PASSWORD = 'test-password-123';
+
+const CLEANUP_STATEMENTS = [
+  'DELETE FROM dining_tables WHERE branch_id IN (SELECT id FROM branches WHERE name LIKE $1)',
+  'DELETE FROM menu_items WHERE category_id IN (SELECT id FROM menu_categories WHERE name LIKE $1)',
+  'DELETE FROM menu_categories WHERE name LIKE $1',
+  'DELETE FROM users WHERE username LIKE $1',
+  'DELETE FROM branches WHERE name LIKE $1',
+];
 
 export interface TestApp {
   app: NestExpressApplication;
@@ -77,8 +85,10 @@ export async function createTestApp(): Promise<TestApp> {
     loginCookie: (username, password = TEST_PASSWORD) =>
       loginCookie(app, username, password),
     async close() {
-      await users.delete({ username: Like(namePattern) });
-      await branches.delete({ name: Like(namePattern) });
+      const dataSource = moduleRef.get(DataSource);
+      for (const statement of CLEANUP_STATEMENTS) {
+        await dataSource.query(statement, [namePattern]);
+      }
       await app.close();
     },
   };

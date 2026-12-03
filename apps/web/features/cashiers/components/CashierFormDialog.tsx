@@ -11,6 +11,7 @@ import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { FormError } from '@/components/FormError';
 import { FormField } from '@/components/FormField';
+import { OptionSelect } from '@/components/OptionSelect';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -26,7 +27,6 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { describeError } from '@/lib/describe-error';
 import { useCreateCashier, useUpdateCashier } from '../useCashiers';
-import { BranchSelect } from './BranchSelect';
 
 interface CashierFormDialogProps {
   cashier: Cashier | null;
@@ -144,11 +144,15 @@ export function CashierFormDialog({
             </>
           )}
           <FormField id="cashier-branch" label="Branch">
-            <BranchSelect
+            <OptionSelect
               id="cashier-branch"
-              branches={selectableBranches}
+              options={selectableBranches.map((branch) => ({
+                value: branch.id,
+                label: branch.name,
+              }))}
               value={branchId}
               onChange={setBranchId}
+              placeholder="Choose a branch"
             />
           </FormField>
           {cashier && (
