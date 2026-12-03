@@ -25,7 +25,7 @@ The local dev database already has test data, for local development only:
 
 - Owner: username `owner`, password `owner12345`
 - Cashier at the "Saddar" branch: username `ali`, password `cashier123`
-- Menu: category "Mithai" with "Gulab Jamun" (Rs 1,200 per kg); table "T1" at Saddar; tax rate 16%
+- Menu: category "Mithai" with "Gulab Jamun" (Rs 1,200 per kg); table "T1" at Saddar; tax rate 16%; `ali` has an open shift with Rs 2,000 opening cash
 
 > Run the seed script with `node` directly, not through `npm run`: on Windows, npm passes arguments through `cmd.exe`, which adds `^` characters to values that contain spaces.
 

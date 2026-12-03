@@ -5,14 +5,17 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import request from 'supertest';
 import { DataSource, Repository } from 'typeorm';
 import { AppModule } from '../../src/app.module.js';
+import { AuthService } from '../../src/auth/auth.service.js';
 import { hashPassword } from '../../src/auth/password-hashing.js';
 import { BranchEntity } from '../../src/branches/branch.entity.js';
 import { configureApp } from '../../src/configure-app.js';
+import { toAuthUser } from '../../src/users/to-auth-user.js';
 import { User } from '../../src/users/user.entity.js';
 
 export const TEST_PASSWORD = 'test-password-123';
 
 const CLEANUP_STATEMENTS = [
+  'DELETE FROM shifts WHERE cashier_id IN (SELECT id FROM users WHERE username LIKE $1)',
   'DELETE FROM dining_tables WHERE branch_id IN (SELECT id FROM branches WHERE name LIKE $1)',
   'DELETE FROM menu_items WHERE category_id IN (SELECT id FROM menu_categories WHERE name LIKE $1)',
   'DELETE FROM menu_categories WHERE name LIKE $1',
@@ -32,6 +35,7 @@ export interface TestApp {
     overrides?: Partial<User>,
   ) => Promise<User>;
   loginCookie: (username: string, password?: string) => Promise<string>;
+  sessionCookie: (user: User) => Promise<string>;
   close: () => Promise<void>;
 }
 
@@ -84,6 +88,12 @@ export async function createTestApp(): Promise<TestApp> {
       ),
     loginCookie: (username, password = TEST_PASSWORD) =>
       loginCookie(app, username, password),
+    sessionCookie: async (user) => {
+      const token = await app
+        .get(AuthService)
+        .issueSessionToken(toAuthUser(user));
+      return `${SESSION_COOKIE_NAME}=${token}`;
+    },
     async close() {
       const dataSource = moduleRef.get(DataSource);
       for (const statement of CLEANUP_STATEMENTS) {

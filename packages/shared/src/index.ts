@@ -54,3 +54,9 @@ export {
 export { BillValidationError } from './domain/billing/bill-validation-error.js';
 export { calculateBill } from './domain/billing/calculate-bill.js';
 export { calculateChange } from './domain/billing/calculate-change.js';
+export {
+  SHIFT_LIMITS,
+  type CurrentShiftResponse,
+  type OpenShiftRequest,
+  type Shift,
+} from './interfaces/shifts/shift.interface.js';

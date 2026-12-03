@@ -8,6 +8,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
 import { MenuModule } from './menu/menu.module.js';
 import { SettingsModule } from './settings/settings.module.js';
+import { ShiftsModule } from './shifts/shifts.module.js';
 import { TablesModule } from './tables/tables.module.js';
 import { UsersModule } from './users/users.module.js';
 
@@ -25,6 +26,7 @@ import { UsersModule } from './users/users.module.js';
     SettingsModule,
     MenuModule,
     TablesModule,
+    ShiftsModule,
     HealthModule,
   ],
 })
